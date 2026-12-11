@@ -1,24 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 
-const MOTION_PREFERENCE = '(prefers-reduced-motion: reduce)';
-
 export default function ProjectGallery({ project, isActive }) {
   const [frontIndex, setFrontIndex] = useState(0);
   const [backIndex, setBackIndex] = useState(1);
   const [isFlipped, setIsFlipped] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(null);
-  const [reducedMotion, setReducedMotion] = useState(
-    () => window.matchMedia(MOTION_PREFERENCE).matches,
-  );
   const dialogRef = useRef(null);
   const selected = project.assets[selectedIndex];
-
-  useEffect(() => {
-    const preference = window.matchMedia(MOTION_PREFERENCE);
-    const update = () => setReducedMotion(preference.matches);
-    preference.addEventListener('change', update);
-    return () => preference.removeEventListener('change', update);
-  }, []);
 
   useEffect(() => {
     if (!isActive) {
@@ -27,11 +15,11 @@ export default function ProjectGallery({ project, isActive }) {
       setBackIndex(1);
       return;
     }
-    if (reducedMotion || selectedIndex !== null || project.assets.length < 2) return;
+    if (selectedIndex !== null || project.assets.length < 2) return;
 
     const interval = window.setInterval(() => setIsFlipped(value => !value), 4500);
     return () => window.clearInterval(interval);
-  }, [isActive, reducedMotion, selectedIndex, project.assets.length]);
+  }, [isActive, selectedIndex, project.assets.length]);
 
   // Update the hidden face only after the flip has finished.
   useEffect(() => {
@@ -75,7 +63,7 @@ export default function ProjectGallery({ project, isActive }) {
 
   return (
     <>
-      <div className="grid-carousel" aria-hidden="true">
+      <div className={`grid-carousel ${isActive && selectedIndex === null ? 'is-active' : ''}`} aria-hidden="true">
         {[row1Items, row2Items].map((row, index) => (
           <div className={`grid-carousel-track track-${index + 1}`} key={index}>
             {row.map(({ asset, key }) => (
