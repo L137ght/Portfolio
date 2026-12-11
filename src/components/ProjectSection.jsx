@@ -1,9 +1,52 @@
 import React, { useMemo, useState, useEffect } from 'react';
 import { useOrigamiScroll } from '../hooks/useOrigamiScroll';
+import DesktopGallery from './DesktopGallery';
 
 export default function ProjectSection({ project, isActive }) {
   const { stageRef } = useOrigamiScroll(isActive);
 
+  return (
+    <section className={`project-section theme-${project.theme}`} data-project={project.key} data-screen-format={project.screenFormat}>
+      <div className="sticky-stage" ref={stageRef}>
+        <div className="stage-shell">
+          {/* Left copy panel */}
+          <div className="project-copy">
+            <div>
+              <p className="eyebrow">{project.eyebrow} · {project.tagline}</p>
+              <h2>{project.headline}</h2>
+            </div>
+            <p>{project.description}</p>
+
+            <div className="meta-grid">
+              {project.cards.map((card, i) => (
+                <article className="meta-card" key={i}>
+                  <span className="meta-label">{card.label}</span>
+                  <span className="meta-value">{card.value}</span>
+                </article>
+              ))}
+            </div>
+          </div>
+
+          {/* Right scene panel */}
+          <div className="scene">
+            <div className="ambient-ring"></div>
+
+            {project.screenFormat === 'landscape'
+              ? <DesktopGallery project={project} isActive={isActive} />
+              : <PhoneGallery project={project} isActive={isActive} />}
+
+            <div className="callout">
+              <span className="screen-label">What this project shows</span>
+              <p>{project.callout}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function PhoneGallery({ project, isActive }) {
   const [frontIndex, setFrontIndex] = useState(0);
   const [backIndex, setBackIndex] = useState(1);
   const [isFlipped, setIsFlipped] = useState(false);
@@ -77,95 +120,62 @@ export default function ProjectSection({ project, isActive }) {
   }, [project.assets]);
 
   return (
-    <section className={`project-section theme-${project.theme}`} data-project={project.key}>
-      <div className="sticky-stage" ref={stageRef}>
-        <div className="stage-shell">
-          {/* Left copy panel */}
-          <div className="project-copy">
-            <div>
-              <p className="eyebrow">{project.eyebrow} · {project.tagline}</p>
-              <h2>{project.headline}</h2>
+    <>
+      {/* ===== BACKGROUND: scrolling grid carousel ===== */}
+      <div className="grid-carousel" aria-hidden="true">
+        <div className="grid-carousel-track track-1">
+          {row1Items.map(({ asset, key }) => (
+            <div className="grid-carousel-item" key={key}>
+              {asset?.image ? (
+                <img src={asset.image} alt={asset.title} loading="lazy" />
+              ) : (
+                <div className="grid-carousel-placeholder">
+                  {asset.title}
+                </div>
+              )}
+              <div className="grid-carousel-item-sheen"></div>
             </div>
-            <p>{project.description}</p>
+          ))}
+        </div>
+        <div className="grid-carousel-track track-2">
+          {row2Items.map(({ asset, key }) => (
+            <div className="grid-carousel-item" key={key}>
+              {asset?.image ? (
+                <img src={asset.image} alt={asset.title} loading="lazy" />
+              ) : (
+                <div className="grid-carousel-placeholder">
+                  {asset.title}
+                </div>
+              )}
+              <div className="grid-carousel-item-sheen"></div>
+            </div>
+          ))}
+        </div>
+      </div>
 
-            <div className="meta-grid">
-              {project.cards.map((card, i) => (
-                <article className="meta-card" key={i}>
-                  <span className="meta-label">{card.label}</span>
-                  <span className="meta-value">{card.value}</span>
-                </article>
-              ))}
-            </div>
+      {/* ===== FOREGROUND: flip showcase ===== */}
+      <div className="showcase-stage">
+        <div className={`showcase-card ${isFlipped ? 'is-flipped' : ''}`}>
+          <div className="showcase-face front">
+            {showcaseFront?.image ? (
+              <img src={showcaseFront.image} alt={showcaseFront.title} />
+            ) : (
+              <div className="showcase-face placeholder-face">
+                {showcaseFront?.title}
+              </div>
+            )}
           </div>
-
-          {/* Right scene panel */}
-          <div className="scene">
-            <div className="ambient-ring"></div>
-
-            {/* ===== BACKGROUND: scrolling grid carousel ===== */}
-            <div className="grid-carousel">
-              <div className="grid-carousel-track track-1">
-                {row1Items.map(({ asset, key }) => (
-                  <div className="grid-carousel-item" key={key}>
-                    {asset?.image ? (
-                      <img src={asset.image} alt={asset.title} loading="lazy" />
-                    ) : (
-                      <div className="grid-carousel-placeholder">
-                        {asset.title}
-                      </div>
-                    )}
-                    <div className="grid-carousel-item-sheen"></div>
-                  </div>
-                ))}
+          <div className="showcase-face back">
+            {showcaseBack?.image ? (
+              <img src={showcaseBack.image} alt={showcaseBack.title} />
+            ) : (
+              <div className="showcase-face placeholder-face">
+                {showcaseBack?.title}
               </div>
-              <div className="grid-carousel-track track-2">
-                {row2Items.map(({ asset, key }) => (
-                  <div className="grid-carousel-item" key={key}>
-                    {asset?.image ? (
-                      <img src={asset.image} alt={asset.title} loading="lazy" />
-                    ) : (
-                      <div className="grid-carousel-placeholder">
-                        {asset.title}
-                      </div>
-                    )}
-                    <div className="grid-carousel-item-sheen"></div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* ===== FOREGROUND: flip showcase ===== */}
-            <div className="showcase-stage">
-              <div className={`showcase-card ${isFlipped ? 'is-flipped' : ''}`}>
-                <div className="showcase-face front">
-                  {showcaseFront?.image ? (
-                    <img src={showcaseFront.image} alt={showcaseFront.title} />
-                  ) : (
-                    <div className="showcase-face placeholder-face">
-                      {showcaseFront?.title}
-                    </div>
-                  )}
-                </div>
-                <div className="showcase-face back">
-                  {showcaseBack?.image ? (
-                    <img src={showcaseBack.image} alt={showcaseBack.title} />
-                  ) : (
-                    <div className="showcase-face placeholder-face">
-                      {showcaseBack?.title}
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            <div className="callout">
-              <span className="screen-label">What this project shows</span>
-              <p>{project.callout}</p>
-            </div>
+            )}
           </div>
         </div>
       </div>
-    </section>
+    </>
   );
 }
-
