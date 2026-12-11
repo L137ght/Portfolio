@@ -5,38 +5,47 @@ import Outro from './components/Outro';
 import { projects } from './data/projects';
 
 const SLIDE_TRANSITION_MS = 828;
+const projectSlides = Object.values(projects).filter(project => !project.hidden);
+const slideLabels = ['Introduction', ...projectSlides.map((project) => project.eyebrow), 'Contact'];
+const lastSlideIndex = slideLabels.length - 1;
+
+function isGalleryInput(event) {
+  return Boolean(event.target?.closest?.('[data-gallery-input]'));
+}
 
 export default function App() {
   const [activeIndex, setActiveIndex] = useState(0);
   const activeIndexRef = useRef(0);
   activeIndexRef.current = activeIndex;
 
-  const isLocked = useRef(false);
+  const transitionTimer = useRef(null);
   const queuedIndexRef = useRef(null);
 
-  const goToSlide = useCallback((index, options = {}) => {
-    const { force = false } = options;
-
-    if (index < 0 || index > 4) return;
-    if (isLocked.current && !force) {
+  const goToSlide = useCallback(function navigate(index) {
+    if (index < 0 || index > lastSlideIndex) return;
+    if (transitionTimer.current !== null) {
       queuedIndexRef.current = index;
       return;
     }
     if (index === activeIndexRef.current) return;
 
-    queuedIndexRef.current = null;
     activeIndexRef.current = index;
     setActiveIndex(index);
-    isLocked.current = true;
 
-    setTimeout(() => {
-      isLocked.current = false;
+    transitionTimer.current = window.setTimeout(() => {
+      transitionTimer.current = null;
+      const nextIndex = queuedIndexRef.current;
+      queuedIndexRef.current = null;
+      if (nextIndex !== null) navigate(nextIndex);
     }, SLIDE_TRANSITION_MS);
   }, []);
 
+  useEffect(() => () => window.clearTimeout(transitionTimer.current), []);
+
   const handleWheel = useCallback((e) => {
+    if (isGalleryInput(e)) return;
     e.preventDefault();
-    if (isLocked.current) return;
+    if (transitionTimer.current !== null) return;
 
     if (e.deltaY > 15) {
       goToSlide(activeIndexRef.current + 1);
@@ -45,14 +54,14 @@ export default function App() {
     }
   }, [goToSlide]);
 
-  const touchStartRef = useRef(0);
+  const touchStartRef = useRef(null);
 
   const handleTouchStart = useCallback((e) => {
-    touchStartRef.current = e.touches[0].clientY;
+    touchStartRef.current = isGalleryInput(e) ? null : e.touches[0].clientY;
   }, []);
 
   const handleTouchMove = useCallback((e) => {
-    if (isLocked.current) return;
+    if (touchStartRef.current === null || transitionTimer.current !== null || isGalleryInput(e)) return;
     const deltaY = touchStartRef.current - e.touches[0].clientY;
     if (Math.abs(deltaY) > 50) { // Threshold for a swipe gesture
       if (deltaY > 0) {
@@ -64,7 +73,16 @@ export default function App() {
   }, [goToSlide]);
 
   const handleKeyDown = useCallback((e) => {
-    if (isLocked.current) return;
+    if (isGalleryInput(e)) return;
+    const tagName = e.target?.tagName;
+    const isFormField =
+      tagName === 'INPUT' ||
+      tagName === 'SELECT' ||
+      tagName === 'TEXTAREA' ||
+      e.target?.isContentEditable;
+
+    if (isFormField) return;
+    if (transitionTimer.current !== null) return;
     if (e.key === 'ArrowDown' || e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey)) {
       e.preventDefault();
       goToSlide(activeIndexRef.current + 1);
@@ -76,7 +94,7 @@ export default function App() {
       goToSlide(0);
     } else if (e.key === 'End') {
       e.preventDefault();
-      goToSlide(4);
+      goToSlide(lastSlideIndex);
     }
   }, [goToSlide]);
 
@@ -101,64 +119,40 @@ export default function App() {
     };
   }, [handleWheel, handleTouchStart, handleTouchMove, handleKeyDown]);
 
-  const handleSlideTransitionEnd = useCallback((e) => {
-    if (e.propertyName !== 'transform') return;
-    if (queuedIndexRef.current == null || queuedIndexRef.current === activeIndexRef.current) return;
-
-    const nextIndex = queuedIndexRef.current;
-    queuedIndexRef.current = null;
-    goToSlide(nextIndex, { force: true });
-  }, [goToSlide]);
-
-  const slides = [
-    { type: 'intro' },
-    { type: 'project', data: projects.atribe },
-    { type: 'project', data: projects.npire },
-    { type: 'project', data: projects.remo },
-    { type: 'outro' },
-  ];
-
-  const activeAccent = 
-    activeIndex === 1 ? '#d10b8d' : 
-    activeIndex === 2 ? '#00e0ff' : 
-    activeIndex === 3 ? '#ff9f1c' : 
-    '#f4a8d6';
+  const activeTheme = projectSlides[activeIndex - 1]?.theme || 'default';
 
   return (
-    <div className={`portfolio-slider-viewport theme-${slides[activeIndex]?.data?.theme || 'default'}`}>
-      <div 
-        onTransitionEnd={handleSlideTransitionEnd}
-        className="portfolio-slider" 
+    <div className={`portfolio-slider-viewport theme-${activeTheme}`}>
+      <div
+        className="portfolio-slider"
         style={{
           transform: `translate3d(0, -${activeIndex * 100}vh, 0)`,
           '--slide-transition-ms': `${SLIDE_TRANSITION_MS}ms`,
         }}
       >
-        <div className="slide-container">
+        <div className="slide-container" inert={activeIndex === 0 ? undefined : ''}>
           <Intro />
         </div>
-        <div className="slide-container">
-          <ProjectSection project={projects.atribe} isActive={activeIndex === 1} />
-        </div>
-        <div className="slide-container">
-          <ProjectSection project={projects.npire} isActive={activeIndex === 2} />
-        </div>
-        <div className="slide-container">
-          <ProjectSection project={projects.remo} isActive={activeIndex === 3} />
-        </div>
-        <div className="slide-container">
+        {projectSlides.map((project, index) => (
+          <div className="slide-container" key={project.key} inert={activeIndex === index + 1 ? undefined : ''}>
+            <ProjectSection project={project} isActive={activeIndex === index + 1} />
+          </div>
+        ))}
+        <div className="slide-container" inert={activeIndex === lastSlideIndex ? undefined : ''}>
           <Outro />
         </div>
       </div>
 
       {/* Floating Dot Indicators */}
-      <nav className="slider-nav" style={{ '--accent': activeAccent }}>
-        {slides.map((_, i) => (
+      <nav className="slider-nav" aria-label="Portfolio slides">
+        {slideLabels.map((label, i) => (
           <button
-            key={i}
+            key={label}
             className={`nav-dot ${activeIndex === i ? 'is-active' : ''}`}
             onClick={() => goToSlide(i)}
-            aria-label={`Go to slide ${i + 1}`}
+            aria-label={`Go to ${label}`}
+            aria-current={activeIndex === i ? 'step' : undefined}
+            title={label}
           />
         ))}
       </nav>

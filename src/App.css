@@ -4,9 +4,26 @@
    =========================================================== */
 
 /* --- Reset & Base --- */
+@font-face {
+  font-family: Newsreader;
+  src: url("./assets/fonts/newsreader.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Inter;
+  src: url("./assets/fonts/inter-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
+  --title-font: Newsreader, Georgia, serif;
   --page-bg: #0b0709;
   --page-text: #f2e7ea;
   --page-muted: #c5afb9;
@@ -40,7 +57,6 @@ img { display: block; max-width: 100%; }
   --panel: rgba(35,19,27,0.84);
   --text: #f2dde4; --muted: #c9b3bd; --muted-2: #917884;
   --accent: #d10b8d; --accent-2: #9bd66d;
-  --display-font: Newsreader;
 }
 
 .theme-npire {
@@ -48,7 +64,6 @@ img { display: block; max-width: 100%; }
   --panel: rgba(19,28,45,0.84);
   --text: #def1ff; --muted: #a9b8d3; --muted-2: #6f88a2;
   --accent: #00e0ff; --accent-2: #65f2b5;
-  --display-font: Sora;
 }
 
 .theme-remo {
@@ -56,13 +71,30 @@ img { display: block; max-width: 100%; }
   --panel: rgba(255, 255, 255, 0.72);
   --text: #2f2015; --muted: #6b5545; --muted-2: #947b6a;
   --accent: #ff9f1c; --accent-2: #4ade80;
-  --display-font: Manrope;
   --shadow: 0 24px 70px rgba(47, 32, 21, 0.12);
   --grid-line: rgba(47, 32, 21, 0.04);
   --item-shadow: 0 16px 36px rgba(47, 32, 21, 0.1);
   --showcase-shadow: 0 24px 60px rgba(47, 32, 21, 0.16), 0 0 25px color-mix(in srgb, var(--accent) 20%, transparent);
   --bg-mix: #fff;
   --stage-border: rgba(47, 32, 21, 0.08);
+}
+
+.theme-babel {
+  --bg: #000; --bg-2: #101010; --panel: #161616;
+  --text: #fff; --muted: #ccc; --muted-2: #aaa;
+  --accent: #fff; --accent-2: #888;
+}
+
+.theme-agora {
+  --bg: #070707; --bg-2: #151012; --panel: #1c1518;
+  --text: #f2f2f2; --muted: #c6bbc0; --muted-2: #b1a0a7;
+  --accent: #ef3b73; --accent-2: #b51f4b;
+}
+
+.theme-ego {
+  --bg: #080808; --bg-2: #111; --panel: #1a1a1a;
+  --text: #f7f5ed; --muted: #b5b2a8; --muted-2: #aaa69a;
+  --accent: #ffd43b; --accent-2: #b8ce9d;
 }
 
 /* --- Splash Screen --- */
@@ -159,12 +191,11 @@ img { display: block; max-width: 100%; }
 .intro, .outro h2 {
   margin: 0; text-wrap: balance; letter-spacing: -0.03em;
   font-weight: 500; line-height: 0.94;
-  font-family: Newsreader, Georgia, serif;
+  font-family: var(--title-font);
   font-size: clamp(2.8rem, 7vw, 6.5rem);
 }
 
 .outro h2 {
-  font-family: var(--display-font, Newsreader), Georgia, serif;
   font-size: clamp(2.4rem, 5.5vw, 4.5rem); max-width: 14ch;
 }
 
@@ -313,15 +344,15 @@ img { display: block; max-width: 100%; }
 .project-copy {
   display: grid; align-content: start;
   gap: 20px; max-height: calc(100vh - 52px); padding-top: 10px;
-  transform: translate3d(calc(var(--progress, 0) * -28px), 0, 0);
-  opacity: calc(1 - var(--progress, 0) * 0.45);
+  transform: translate3d(calc((1 - var(--progress, 0)) * 28px), 0, 0);
+  opacity: calc(1 - var(--progress, 0) * 0.12);
   will-change: transform, opacity;
 }
 
 .project-copy h2 {
   font-size: clamp(2.5rem, 5.2vw, 4.8rem);
   line-height: 0.92; font-weight: 600;
-  font-family: var(--display-font, Newsreader), Georgia, serif;
+  font-family: var(--title-font);
   max-width: 9ch; color: var(--text); letter-spacing: -0.03em;
 }
 
@@ -559,6 +590,120 @@ img { display: block; max-width: 100%; }
   background: linear-gradient(180deg, rgba(255,255,255,0.04), transparent 40%, transparent 75%, rgba(0,0,0,0.12));
   pointer-events: none;
 }
+
+[data-screen-format="landscape"] .scene {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch;
+  gap: 18px;
+  min-width: 0;
+  padding: 0 clamp(28px, 3vw, 44px) 0 0;
+  perspective: none;
+  transform-style: flat;
+}
+
+[data-screen-format="landscape"] .callout {
+  order: -1;
+  align-self: flex-end;
+  position: relative;
+  inset: auto;
+}
+
+.desktop-gallery {
+  position: relative;
+  align-self: center;
+  width: min(100%, 53rem);
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  color: var(--text);
+}
+
+.gallery-toolbar, .preview-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 4px 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.gallery-controls { display: flex; align-items: center; gap: 5px; }
+
+.gallery-controls button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid color-mix(in srgb, var(--text) 20%, transparent);
+  border-radius: 50%;
+  color: var(--text);
+  background: var(--panel);
+  font: inherit;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+.gallery-pause { width: 9px; height: 11px; border-inline: 3px solid currentColor; }
+.gallery-play { width: 0; height: 0; border-block: 6px solid transparent; border-left: 9px solid currentColor; margin-left: 2px; }
+
+.gallery-viewport {
+  position: relative;
+  min-height: 0;
+  max-height: min(48vh, 27rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--accent) 52%, var(--panel)) var(--bg);
+}
+
+.desktop-screen-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  min-width: 34rem;
+  gap: clamp(6px, 0.8vw, 12px);
+  padding: 4px;
+}
+
+.screen-tile {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--text) 20%, var(--panel));
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: zoom-in;
+}
+
+.screen-tile img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: contain; }
+.screen-tile span { padding: 7px 9px; font-size: 0.75rem; line-height: 1.35; font-weight: 600; }
+.screen-tile:hover, .gallery-controls button:hover { border-color: var(--accent); }
+.desktop-gallery :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.screen-preview {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: fit-content;
+  max-width: 94vw;
+  max-height: 94vh;
+  border: 1px solid color-mix(in srgb, var(--accent) 44%, var(--panel));
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--text);
+  overflow: auto;
+}
+
+.screen-preview::backdrop { background: rgb(0 0 0 / 84%); }
+.preview-toolbar { padding: 8px 12px; }
+.screen-preview img { width: auto; height: auto; max-width: min(92vw, 80rem); max-height: calc(92vh - 50px); object-fit: contain; margin: auto; }
 
 /* --- Callout & Stats --- */
 .callout {
@@ -821,6 +966,53 @@ img { display: block; max-width: 100%; }
   .cap-desc { font-size: 10px; }
   .tech-carousel-wrap { margin-top: 28px; }
   .tech-chip { padding: 6px 12px; font-size: 10px; }
+
+  [data-screen-format="landscape"] .stage-shell {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  [data-screen-format="landscape"] .scene {
+    height: 100%;
+    min-height: 0;
+    padding: 8px 26px 6px 4px;
+  }
+  .desktop-gallery { max-height: 100%; }
+  .gallery-viewport { max-height: min(43vh, 21rem); }
+}
+
+@media (max-width: 599px) {
+  [data-screen-format="landscape"] .scene {
+    justify-content: flex-start;
+    padding-top: clamp(12px, 2.8vh, 24px);
+  }
+  .gallery-viewport { max-height: min(52vh, 24rem); }
+}
+
+@media (min-width: 600px) and (max-width: 1100px) and (max-height: 540px) {
+  [data-screen-format="landscape"] .stage-shell {
+    grid-template: minmax(0, 1fr) / minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 16px;
+    align-items: center;
+  }
+
+  .project-copy .eyebrow {
+    padding-top: 0;
+    margin-bottom: 8px;
+    font-size: 11px;
+  }
+
+  .project-copy h2 {
+    font-size: clamp(1.35rem, 3.2vw, 1.75rem);
+  }
+  .gallery-viewport { max-height: min(72vh, 21rem); }
+}
+
+@media (min-width: 1101px) and (max-height: 720px) {
+  .project-copy { gap: 14px; }
+  .project-copy h2 {
+    font-size: clamp(2.5rem, 8.3vh, 4.3rem);
+    max-width: 12ch;
+  }
 }
 
 @media (max-width: 640px) {
@@ -849,4 +1041,8 @@ img { display: block; max-width: 100%; }
     width: min(84px, 22vw);
     margin-top: 16px;
   }
+
+
+
+
 }
