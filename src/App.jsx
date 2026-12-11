@@ -4,7 +4,7 @@ import ProjectSection from './components/ProjectSection';
 import Outro from './components/Outro';
 import { projects } from './data/projects';
 
-const SLIDE_TRANSITION_MS = 828;
+const SLIDE_TRANSITION_MS = 520;
 const projectSlides = Object.values(projects).filter(project => !project.hidden);
 const slideLabels = ['Introduction', ...projectSlides.map((project) => project.eyebrow), 'Contact'];
 const lastSlideIndex = slideLabels.length - 1;
@@ -64,6 +64,7 @@ export default function App() {
     if (touchStartRef.current === null || transitionTimer.current !== null || isGalleryInput(e)) return;
     const deltaY = touchStartRef.current - e.touches[0].clientY;
     if (Math.abs(deltaY) > 50) { // Threshold for a swipe gesture
+      touchStartRef.current = null;
       if (deltaY > 0) {
         goToSlide(activeIndexRef.current + 1);
       } else {
