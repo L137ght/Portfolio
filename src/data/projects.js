@@ -332,7 +332,7 @@ export const projects = {
   },
   remo: {
     key: "remo",
-    hidden: true,
+    hidden: false,
     eyebrow: "Remo",
     tagline: "Restaurant management",
     headline: "One platform for every restaurant operation.",
