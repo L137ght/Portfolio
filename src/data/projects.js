@@ -3,6 +3,8 @@ const projectImageModules = import.meta.glob(
     "../../atribe_design_system/**/*.{png,jpg,jpeg,webp,avif,gif,svg}",
     "../../stitch_npire_blockchain_wallet/**/*.{png,jpg,jpeg,webp,avif,gif,svg}",
     "../../stitch_dynamic_app_theme_engine 2/**/*.{png,jpg,jpeg,webp,avif,gif,svg}",
+    "../assets/projects/*/*.webp",
+    "../assets/projects/*/thumbs/*.webp",
   ],
   {
     eager: true,
@@ -27,6 +29,15 @@ function withResolvedImages(assets) {
   return assets.map((asset) => ({
     ...asset,
     image: resolveAssetImage(asset.image),
+  }));
+}
+
+function desktopScreens(project, screens) {
+  const folder = `../assets/projects/${project}`;
+  return screens.map(([name, title]) => ({
+    title,
+    image: resolveAssetImage(`${folder}/${name}.webp`),
+    thumbnail: resolveAssetImage(`${folder}/thumbs/${name}.webp`),
   }));
 }
 
@@ -321,6 +332,7 @@ export const projects = {
   },
   remo: {
     key: "remo",
+    hidden: true,
     eyebrow: "Remo",
     tagline: "Restaurant management",
     headline: "One platform for every restaurant operation.",
@@ -350,5 +362,113 @@ export const projects = {
       "A restaurant management system that brings menu, inventory, franchise, and staff operations into one unified platform.",
     assets: withResolvedImages(remoAssets),
     theme: "remo",
+  },
+  babel: {
+    key: "babel",
+    eyebrow: "Babel",
+    tagline: "Agent workspace",
+    headline: "Project context for coding agents.",
+    description:
+      "Babel keeps project files, conversations, and tasks together so a developer can resume an agent’s work in context.",
+    cards: [
+      { label: "Category", value: "Developer tools\nAgent orchestration" },
+      { label: "Web stack", value: "React, TypeScript\nCodeMirror editor" },
+      { label: "Desktop stack", value: "Tauri, Python\nSQLite session history" },
+      { label: "Deliverables", value: "Threaded chat, code editor\nAction Boards" },
+    ],
+    callout:
+      "A developer can reopen a session, trace how a component gets its data, and inspect the source in the same workspace.",
+    assets: desktopScreens("babel", [
+      ["action-board", "Action Board"],
+      ["editor", "Code editor"],
+      ["conversation", "Threaded chat"],
+      ["home", "Workspace home"],
+      ["command-palette", "Command palette"],
+      ["schedules", "Automations"],
+      ["runtime", "Runtime providers"],
+      ["sessions", "Chat sessions"],
+      ["workers", "Specialist workers"],
+      ["skills", "Skills and tools"],
+      ["integrations", "Service integrations"],
+      ["master-board", "Master Board"],
+      ["workspace-setup", "Project import"],
+      ["permission-settings", "Permissions"],
+      ["workspace-settings", "Workspace settings"],
+      ["appearance", "Theme library"],
+    ]),
+    theme: "babel",
+    screenFormat: "landscape",
+  },
+  agora: {
+    key: "agora",
+    eyebrow: "Agora",
+    tagline: "Marketing operations",
+    headline: "Brand creation and marketing agent",
+    description:
+      "Agora gives marketing teams a place to define a brand palette, brief a campaign, and review the creative work.",
+    cards: [
+      { label: "Category", value: "Marketing operations\nCampaign planning" },
+      { label: "Web stack", value: "React, TypeScript\nReact Native Web" },
+      { label: "Backend stack", value: "Node.js, Supabase\nPostgreSQL" },
+      { label: "Deliverables", value: "Brand kit builder\nCampaign dashboard" },
+    ],
+    callout:
+      "The campaign brief pairs product references with visual inspiration and lets the team choose how many creative variations to prepare.",
+    assets: desktopScreens("agora", [
+      ["brand-palette", "Brand palette"],
+      ["dashboard", "Campaign dashboard"],
+      ["campaign-builder", "Campaign builder"],
+      ["campaigns", "Campaign list"],
+      ["brand-kit", "Brand kit"],
+      ["brand-direction", "Mood board"],
+      ["business-profile", "Business profile"],
+      ["connections", "Connected accounts"],
+      ["campaign-brief", "Campaign onboarding"],
+      ["channel-setup", "Targeting and channels"],
+      ["asset-review", "Creative selection"],
+      ["copy-review", "Copy review"],
+      ["approvals", "Campaign approvals"],
+      ["assistant", "Ask Agora"],
+      ["analytics", "Performance metrics"],
+      ["settings", "Funding settings"],
+    ]),
+    theme: "agora",
+    screenFormat: "landscape",
+  },
+  ego: {
+    key: "ego",
+    eyebrow: "Ego",
+    tagline: "Desktop companion",
+    headline: "Always on AI agent",
+    description:
+      "Ego pairs a desktop pet with chat. Share a window, mark a detail, or explore an answer on an interactive canvas.",
+    cards: [
+      { label: "Category", value: "Desktop assistant\nPersonal memory" },
+      { label: "Interface", value: "React, TypeScript\nInteractive canvases" },
+      { label: "Desktop stack", value: "Tauri, Rust\nNative macOS integration" },
+      { label: "Deliverables", value: "Desktop companion\nAnnotations and memory review" },
+    ],
+    callout:
+      "A question about a floor plan becomes a canvas you can mark up and reopen from the conversation that created it.",
+    assets: desktopScreens("ego", [
+      ["conversation", "Saved conversation"],
+      ["canvas", "Interactive canvas"],
+      ["desktop-markup", "Desktop markup"],
+      ["memory", "Memory review"],
+      ["chat-wheel", "Conversation wheel"],
+      ["composer", "Quick composer"],
+      ["task-progress", "Task in progress"],
+      ["transcript", "Chat transcript"],
+      ["history", "Conversation history"],
+      ["background-work", "Background watches"],
+      ["background-results", "Saved results"],
+      ["activity", "Task outcomes"],
+      ["runtime", "Model settings"],
+      ["permissions", "Privacy controls"],
+      ["workspace", "Workspace tools"],
+      ["appearance", "Pet appearance"],
+    ]),
+    theme: "ego",
+    screenFormat: "landscape",
   },
 };
