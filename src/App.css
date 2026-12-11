@@ -591,42 +591,47 @@ img { display: block; max-width: 100%; }
   pointer-events: none;
 }
 
-[data-screen-format="landscape"] .scene {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: stretch;
-  gap: 18px;
-  min-width: 0;
-  padding: 0 clamp(28px, 3vw, 44px) 0 0;
-  perspective: none;
-  transform-style: flat;
+/* The same rotating showcase is used for portrait and landscape projects. */
+.showcase-open {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border: 0;
+  border-radius: 20px;
+  background: transparent;
+  cursor: zoom-in;
 }
 
-[data-screen-format="landscape"] .callout {
-  order: -1;
-  align-self: flex-end;
-  position: relative;
-  inset: auto;
+.showcase-open:focus-visible,
+.screen-preview button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 
-.desktop-gallery {
-  position: relative;
-  align-self: center;
-  width: min(100%, 53rem);
-  min-width: 0;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  color: var(--text);
+[data-screen-format="landscape"] .grid-carousel-item {
+  width: clamp(12rem, 20vw, 17rem);
+  height: auto;
+  aspect-ratio: 8 / 5;
 }
 
-.gallery-toolbar, .preview-toolbar {
+[data-screen-format="landscape"] .showcase-stage {
+  width: min(76%, 32rem);
+  height: auto;
+  aspect-ratio: 8 / 5;
+}
+
+[data-screen-format="landscape"] .grid-carousel-item img,
+[data-screen-format="landscape"] .showcase-face img {
+  object-fit: contain;
+  object-position: center;
+  background: var(--panel);
+}
+
+.preview-toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 0 4px 8px;
   font-size: 0.8rem;
   font-weight: 600;
 }
@@ -647,45 +652,13 @@ img { display: block; max-width: 100%; }
   cursor: pointer;
 }
 
-.gallery-pause { width: 9px; height: 11px; border-inline: 3px solid currentColor; }
-.gallery-play { width: 0; height: 0; border-block: 6px solid transparent; border-left: 9px solid currentColor; margin-left: 2px; }
+.gallery-controls button:hover { border-color: var(--accent); }
 
-.gallery-viewport {
-  position: relative;
-  min-height: 0;
-  max-height: min(48vh, 27rem);
-  overflow: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--accent) 52%, var(--panel)) var(--bg);
+@media (prefers-reduced-motion: reduce) {
+  .grid-carousel-track.track-1,
+  .grid-carousel-track.track-2 { animation: none; }
+  .showcase-card { transition: none; }
 }
-
-.desktop-screen-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  min-width: 34rem;
-  gap: clamp(6px, 0.8vw, 12px);
-  padding: 4px;
-}
-
-.screen-tile {
-  display: grid;
-  grid-template-rows: auto 1fr;
-  min-width: 0;
-  overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--text) 20%, var(--panel));
-  border-radius: 10px;
-  background: var(--panel);
-  color: var(--text);
-  font: inherit;
-  text-align: left;
-  cursor: zoom-in;
-}
-
-.screen-tile img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: contain; }
-.screen-tile span { padding: 7px 9px; font-size: 0.75rem; line-height: 1.35; font-weight: 600; }
-.screen-tile:hover, .gallery-controls button:hover { border-color: var(--accent); }
-.desktop-gallery :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 
 .screen-preview {
   position: fixed;
@@ -974,18 +947,8 @@ img { display: block; max-width: 100%; }
   [data-screen-format="landscape"] .scene {
     height: 100%;
     min-height: 0;
-    padding: 8px 26px 6px 4px;
+    padding: 0;
   }
-  .desktop-gallery { max-height: 100%; }
-  .gallery-viewport { max-height: min(43vh, 21rem); }
-}
-
-@media (max-width: 599px) {
-  [data-screen-format="landscape"] .scene {
-    justify-content: flex-start;
-    padding-top: clamp(12px, 2.8vh, 24px);
-  }
-  .gallery-viewport { max-height: min(52vh, 24rem); }
 }
 
 @media (min-width: 600px) and (max-width: 1100px) and (max-height: 540px) {
@@ -1004,7 +967,6 @@ img { display: block; max-width: 100%; }
   .project-copy h2 {
     font-size: clamp(1.35rem, 3.2vw, 1.75rem);
   }
-  .gallery-viewport { max-height: min(72vh, 21rem); }
 }
 
 @media (min-width: 1101px) and (max-height: 720px) {
