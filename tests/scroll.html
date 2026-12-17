@@ -26,7 +26,7 @@
       const dots = doc.querySelectorAll('.nav-dot');
       const last = dots.length - 1;
       const slide = () => slider.querySelector('.slide-container:not([inert])');
-      const wheel = (deltaY, deltaMode = 0, extra = {}) => doc.body.dispatchEvent(
+      const wheel = (deltaY, deltaMode = 0, extra = {}, target = doc.body) => target.dispatchEvent(
         new win.WheelEvent('wheel', { bubbles: true, cancelable: true, deltaY, deltaMode, ...extra })
       );
       const key = (key, target = doc.body) => target.dispatchEvent(
@@ -42,10 +42,10 @@
         const y = slider.children[index].getBoundingClientRect().top;
         assert(!slider.hasAttribute('data-scrolling') && Math.abs(y) <= 1 &&
           dots[index].getAttribute('aria-current') === 'step' && slide() === slider.children[index],
-          name + ' did not land on slide ' + index);
+          name + ' expected slide ' + index + ', got ' + Array.from(slider.children).indexOf(slide()));
       }
 
-      assert(slider && last > 1, 'Portfolio did not render');
+      assert(slider && last >= 4, 'Portfolio did not render');
       dots[1].click();
       await landed(1, 'Direct navigation');
       wheel(40, 0, { ctrlKey: true });
@@ -53,10 +53,27 @@
       await landed(1, 'Zoom and horizontal gestures');
       for (let i = 0; i < 4; i++) wheel(4);
       await landed(2, 'Small pixel deltas');
+      // Momentum continues well past the end of the slide animation.
+      for (let i = 0; i < 26; i++) {
+        wheel(Math.max(2, 40 - i * 2));
+        await wait(35);
+      }
+      await landed(3, 'One long trackpad swipe');
+      await wait(220);
+      wheel(40);
+      await landed(4, 'Next swipe in the same direction');
+      for (let i = 0; i < 12; i++) {
+        wheel(-1, 1);
+        await wait(60);
+      }
+      await landed(3, 'Continuous upward wheel input');
+      await wait(220);
       wheel(-1, 1);
-      await landed(1, 'Line delta');
+      await landed(2, 'Line delta');
       wheel(1, 2);
-      await landed(2, 'Page delta');
+      await landed(3, 'Page delta');
+      key('ArrowUp');
+      await landed(2, 'Keyboard after wheel');
       key('ArrowUp');
       await landed(1, 'Keyboard');
       const button = slide().querySelector('.showcase-open');
@@ -112,6 +129,18 @@
       }
       key('End');
       await landed(last, 'End');
+      const contact = slide().querySelector('.outro');
+      if (contact.scrollHeight > contact.clientHeight) {
+        contact.scrollTop = 40;
+        assert(wheel(-40, 0, {}, contact), 'Native Contact scrolling was blocked');
+        // Synthetic wheel events have no native default action. Simulate reaching the top.
+        contact.scrollTop = 0;
+        wheel(-20, 0, {}, contact);
+        await landed(last, 'Contact momentum at the top');
+        await wait(220);
+        wheel(-20, 0, {}, contact);
+        await landed(last - 1, 'New swipe out of Contact');
+      }
       key('Home');
       await landed(0, 'Home');
       status.textContent = 'Passed';

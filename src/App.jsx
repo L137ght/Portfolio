@@ -8,6 +8,8 @@ import { projects } from './data/projects';
 const projectSlides = Object.values(projects).filter(project => !project.hidden);
 const slideLabels = ['Introduction', ...projectSlides.map((project) => project.eyebrow), 'Contact'];
 const lastSlideIndex = slideLabels.length - 1;
+const WHEEL_IDLE_MS = 160;
+const WHEEL_THRESHOLD = 16;
 
 function isGalleryInput(event) {
   return Boolean(event.target?.closest?.('[data-gallery-input]'));
@@ -23,24 +25,36 @@ export default function App() {
   const { activeIndex, settledIndex, sliderRef, goToSlide, slideProps } =
     useOrigamiScroll(lastSlideIndex);
   const isScrolling = activeIndex !== settledIndex;
-  const wheelDelta = useRef(0);
-  const lastWheelTime = useRef(0);
+  const wheelGesture = useRef({ lastTime: 0, delta: 0, consumed: false });
 
   const handleWheel = useCallback((e) => {
     if (e.ctrlKey || e.metaKey || isGalleryInput(e)) return;
     // Read the unit before the deltas. Wheels can report pixels, lines or pages.
     const unit = e.deltaMode;
-    if (!e.deltaY || (!isScrolling && canScrollWithin(e.target, e.deltaY))) return;
-    if (e.cancelable) e.preventDefault();
-    if (isScrolling || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-    const delta = unit === 2 ? Math.sign(e.deltaY) * 16 : e.deltaY * (unit === 1 ? 16 : 1);
-    if (e.timeStamp - lastWheelTime.current > 100 || wheelDelta.current * delta < 0) {
-      wheelDelta.current = 0;
+    if (!e.deltaY) return;
+
+    // Track the entire gesture, including momentum during and after the animation.
+    const gesture = wheelGesture.current;
+    if (e.timeStamp - gesture.lastTime >= WHEEL_IDLE_MS) {
+      gesture.delta = 0;
+      gesture.consumed = false;
     }
-    lastWheelTime.current = e.timeStamp;
-    wheelDelta.current += delta;
-    if (Math.abs(wheelDelta.current) >= 16) {
-      wheelDelta.current = 0;
+    gesture.lastTime = e.timeStamp;
+
+    if (!isScrolling && canScrollWithin(e.target, e.deltaY)) {
+      // Keep a scroll that starts inside Contact there when it reaches the edge.
+      gesture.consumed = true;
+      return;
+    }
+    if (e.cancelable) e.preventDefault();
+    if (isScrolling) gesture.consumed = true;
+    if (gesture.consumed || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+
+    const delta = unit === 2 ? Math.sign(e.deltaY) * WHEEL_THRESHOLD : e.deltaY * (unit === 1 ? 16 : 1);
+    if (gesture.delta * delta < 0) gesture.delta = 0;
+    gesture.delta += delta;
+    if (Math.abs(gesture.delta) >= WHEEL_THRESHOLD) {
+      gesture.consumed = true;
       goToSlide(activeIndex + Math.sign(delta));
     }
   }, [activeIndex, goToSlide, isScrolling]);
@@ -119,7 +133,6 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [activeIndex, goToSlide]);
 
-  // Accept the next input as soon as the settled slide is visible.
   useLayoutEffect(() => {
     window.addEventListener('wheel', handleWheel, { passive: false });
     window.addEventListener('keydown', handleKeyDown, { passive: false });
