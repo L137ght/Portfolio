@@ -1,11 +1,11 @@
 import React from 'react';
-import logoPath from '/Logo.png';
+import Logo from './Logo';
 
 export default function Intro() {
   return (
     <section className="splash">
       <div className="splash-content">
-        <img src={logoPath} alt="Logo" className="splash-logo" />
+        <Logo className="splash-logo" />
       </div>
     </section>
   );

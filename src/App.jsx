@@ -1,10 +1,10 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useCallback } from 'react';
+import { useOrigamiScroll } from './hooks/useOrigamiScroll';
 import Intro from './components/Intro';
 import ProjectSection from './components/ProjectSection';
 import Outro from './components/Outro';
 import { projects } from './data/projects';
 
-const SLIDE_TRANSITION_MS = 520;
 const projectSlides = Object.values(projects).filter(project => !project.hidden);
 const slideLabels = ['Introduction', ...projectSlides.map((project) => project.eyebrow), 'Contact'];
 const lastSlideIndex = slideLabels.length - 1;
@@ -13,65 +13,75 @@ function isGalleryInput(event) {
   return Boolean(event.target?.closest?.('[data-gallery-input]'));
 }
 
+function canScrollWithin(element, dy) {
+  const panel = element?.closest?.('.outro');
+  if (!panel) return false;
+  return dy < 0 ? panel.scrollTop > 0 : panel.scrollTop + panel.clientHeight < panel.scrollHeight - 1;
+}
+
 export default function App() {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const activeIndexRef = useRef(0);
-  activeIndexRef.current = activeIndex;
-
-  const transitionTimer = useRef(null);
-  const queuedIndexRef = useRef(null);
-
-  const goToSlide = useCallback(function navigate(index) {
-    if (index < 0 || index > lastSlideIndex) return;
-    if (transitionTimer.current !== null) {
-      queuedIndexRef.current = index;
-      return;
-    }
-    if (index === activeIndexRef.current) return;
-
-    activeIndexRef.current = index;
-    setActiveIndex(index);
-
-    transitionTimer.current = window.setTimeout(() => {
-      transitionTimer.current = null;
-      const nextIndex = queuedIndexRef.current;
-      queuedIndexRef.current = null;
-      if (nextIndex !== null) navigate(nextIndex);
-    }, SLIDE_TRANSITION_MS);
-  }, []);
-
-  useEffect(() => () => window.clearTimeout(transitionTimer.current), []);
+  const { activeIndex, settledIndex, sliderRef, goToSlide, slideProps } =
+    useOrigamiScroll(lastSlideIndex);
+  const isScrolling = activeIndex !== settledIndex;
+  const wheelDelta = useRef(0);
+  const lastWheelTime = useRef(0);
 
   const handleWheel = useCallback((e) => {
-    if (isGalleryInput(e)) return;
-    e.preventDefault();
-    if (transitionTimer.current !== null) return;
-
-    if (e.deltaY > 15) {
-      goToSlide(activeIndexRef.current + 1);
-    } else if (e.deltaY < -15) {
-      goToSlide(activeIndexRef.current - 1);
+    if (e.ctrlKey || e.metaKey || isGalleryInput(e)) return;
+    // Read the unit before the deltas. Wheels can report pixels, lines or pages.
+    const unit = e.deltaMode;
+    if (!e.deltaY || (!isScrolling && canScrollWithin(e.target, e.deltaY))) return;
+    if (e.cancelable) e.preventDefault();
+    if (isScrolling || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    const delta = unit === 2 ? Math.sign(e.deltaY) * 16 : e.deltaY * (unit === 1 ? 16 : 1);
+    if (e.timeStamp - lastWheelTime.current > 100 || wheelDelta.current * delta < 0) {
+      wheelDelta.current = 0;
     }
-  }, [goToSlide]);
+    lastWheelTime.current = e.timeStamp;
+    wheelDelta.current += delta;
+    if (Math.abs(wheelDelta.current) >= 16) {
+      wheelDelta.current = 0;
+      goToSlide(activeIndex + Math.sign(delta));
+    }
+  }, [activeIndex, goToSlide, isScrolling]);
 
-  const touchStartRef = useRef(null);
+  useLayoutEffect(() => {
+    if (isScrolling) return;
+    // Choose one input stream so a device emitting both never advances twice.
+    const pointers = !!window.PointerEvent && window.CSS?.supports('touch-action', 'pinch-zoom');
+    const events = pointers
+      ? ['pointerdown', 'pointermove', 'pointerup', 'pointercancel']
+      : ['touchstart', 'touchmove', 'touchend', 'touchcancel'];
+    let start = null;
 
-  const handleTouchStart = useCallback((e) => {
-    touchStartRef.current = isGalleryInput(e) ? null : e.touches[0].clientY;
-  }, []);
-
-  const handleTouchMove = useCallback((e) => {
-    if (touchStartRef.current === null || transitionTimer.current !== null || isGalleryInput(e)) return;
-    const deltaY = touchStartRef.current - e.touches[0].clientY;
-    if (Math.abs(deltaY) > 50) { // Threshold for a swipe gesture
-      touchStartRef.current = null;
-      if (deltaY > 0) {
-        goToSlide(activeIndexRef.current + 1);
-      } else {
-        goToSlide(activeIndexRef.current - 1);
+    function cancel() { start = null; }
+    function begin(e) {
+      if (isGalleryInput(e) || (pointers ? !e.isPrimary || e.pointerType === 'mouse' : e.touches.length !== 1)) {
+        cancel();
+        return;
+      }
+      const point = pointers ? e : e.touches[0];
+      start = { x: point.clientX, y: point.clientY, id: e.pointerId, element: e.target };
+    }
+    function move(e) {
+      if (!start || e.pointerId !== start.id || (!pointers && e.touches.length !== 1)) return;
+      const point = pointers ? e : e.touches[0];
+      const dy = start.y - point.clientY;
+      if (Math.abs(dy) <= Math.abs(start.x - point.clientX)) return;
+      if (canScrollWithin(start.element, dy)) {
+        cancel();
+        return;
+      }
+      if (!pointers && e.cancelable) e.preventDefault();
+      if (Math.abs(dy) > 50) {
+        cancel();
+        goToSlide(activeIndex + Math.sign(dy));
       }
     }
-  }, [goToSlide]);
+    const handlers = [begin, move, cancel, cancel];
+    events.forEach((name, i) => window.addEventListener(name, handlers[i], { passive: pointers || i !== 1 }));
+    return () => events.forEach((name, i) => window.removeEventListener(name, handlers[i]));
+  }, [activeIndex, goToSlide, isScrolling]);
 
   const handleKeyDown = useCallback((e) => {
     if (isGalleryInput(e)) return;
@@ -82,22 +92,25 @@ export default function App() {
       tagName === 'TEXTAREA' ||
       e.target?.isContentEditable;
 
-    if (isFormField) return;
-    if (transitionTimer.current !== null) return;
+    if (isFormField || e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented) return;
+    if (e.key === ' ' && tagName === 'BUTTON') return;
+
+    let destination;
     if (e.key === 'ArrowDown' || e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey)) {
-      e.preventDefault();
-      goToSlide(activeIndexRef.current + 1);
+      destination = activeIndex + 1;
     } else if (e.key === 'ArrowUp' || e.key === 'PageUp' || (e.key === ' ' && e.shiftKey)) {
-      e.preventDefault();
-      goToSlide(activeIndexRef.current - 1);
+      destination = activeIndex - 1;
     } else if (e.key === 'Home') {
-      e.preventDefault();
-      goToSlide(0);
+      destination = 0;
     } else if (e.key === 'End') {
-      e.preventDefault();
-      goToSlide(lastSlideIndex);
+      destination = lastSlideIndex;
+    } else {
+      return;
     }
-  }, [goToSlide]);
+
+    e.preventDefault();
+    goToSlide(destination);
+  }, [activeIndex, goToSlide]);
 
   // Auto-advance from splash to first project after 3 seconds
   useEffect(() => {
@@ -106,51 +119,46 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [activeIndex, goToSlide]);
 
-  useEffect(() => {
+  // Accept the next input as soon as the settled slide is visible.
+  useLayoutEffect(() => {
     window.addEventListener('wheel', handleWheel, { passive: false });
-    window.addEventListener('touchstart', handleTouchStart, { passive: true });
-    window.addEventListener('touchmove', handleTouchMove, { passive: true });
     window.addEventListener('keydown', handleKeyDown, { passive: false });
 
     return () => {
       window.removeEventListener('wheel', handleWheel);
-      window.removeEventListener('touchstart', handleTouchStart);
-      window.removeEventListener('touchmove', handleTouchMove);
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [handleWheel, handleTouchStart, handleTouchMove, handleKeyDown]);
+  }, [handleWheel, handleKeyDown]);
 
   const activeTheme = projectSlides[activeIndex - 1]?.theme || 'default';
 
   return (
-    <div className={`portfolio-slider-viewport theme-${activeTheme}`}>
-      <div
-        className="portfolio-slider"
-        style={{
-          transform: `translate3d(0, -${activeIndex * 100}vh, 0)`,
-          '--slide-transition-ms': `${SLIDE_TRANSITION_MS}ms`,
-        }}
-      >
-        <div className="slide-container" inert={activeIndex === 0 ? undefined : ''}>
+    <div className="portfolio-slider-viewport">
+      <div className="portfolio-slider" ref={sliderRef} data-scrolling={isScrolling || undefined}>
+        <div {...slideProps(0)}>
           <Intro />
         </div>
         {projectSlides.map((project, index) => (
-          <div className="slide-container" key={project.key} inert={activeIndex === index + 1 ? undefined : ''}>
-            <ProjectSection project={project} isActive={activeIndex === index + 1} />
+          <div key={project.key} {...slideProps(index + 1)}>
+            <ProjectSection
+              project={project}
+              isActive={activeIndex === index + 1}
+              showGallery={Math.abs(index + 1 - settledIndex) <= 1 || activeIndex === index + 1}
+            />
           </div>
         ))}
-        <div className="slide-container" inert={activeIndex === lastSlideIndex ? undefined : ''}>
+        <div {...slideProps(lastSlideIndex)}>
           <Outro />
         </div>
       </div>
 
       {/* Floating Dot Indicators */}
-      <nav className="slider-nav" aria-label="Portfolio slides">
+      <nav className={`slider-nav theme-${activeTheme}`} aria-label="Portfolio slides">
         {slideLabels.map((label, i) => (
           <button
             key={label}
             className={`nav-dot ${activeIndex === i ? 'is-active' : ''}`}
-            onClick={() => goToSlide(i)}
+            onClick={() => goToSlide(i, true)}
             aria-label={`Go to ${label}`}
             aria-current={activeIndex === i ? 'step' : undefined}
             title={label}

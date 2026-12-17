@@ -5,6 +5,7 @@ const projectImageModules = import.meta.glob(
     "../../stitch_dynamic_app_theme_engine 2/**/*.{png,jpg,jpeg,webp,avif,gif,svg}",
     "../assets/projects/*/*.webp",
     "../assets/projects/*/thumbs/*.webp",
+    "../assets/projects/*/fallback/*.jpg",
   ],
   {
     eager: true,
@@ -25,11 +26,17 @@ function resolveAssetImage(imagePath) {
   return resolvedImage;
 }
 
-function withResolvedImages(assets) {
-  return assets.map((asset) => ({
-    ...asset,
-    image: resolveAssetImage(asset.image),
-  }));
+function mobileScreens(project, assets) {
+  return assets.map((asset) => {
+    const parts = asset.image.split('/');
+    const name = parts[parts.length - 2];
+    return {
+      ...asset,
+      image: resolveAssetImage(asset.image),
+      // The moving cards show just the top of each long mobile screenshot.
+      thumbnail: resolveAssetImage(`../assets/projects/${project}/thumbs/${name}.webp`),
+    };
+  });
 }
 
 function desktopScreens(project, screens) {
@@ -38,6 +45,7 @@ function desktopScreens(project, screens) {
     title,
     image: resolveAssetImage(`${folder}/${name}.webp`),
     thumbnail: resolveAssetImage(`${folder}/thumbs/${name}.webp`),
+    fallback: resolveAssetImage(`${folder}/fallback/${name}.jpg`),
   }));
 }
 
@@ -298,7 +306,7 @@ export const projects = {
     ],
     callout:
       "A product system where one storefront action can unfold into creator discovery, attribution, and brand-side execution.",
-    assets: withResolvedImages(atribeAssets),
+    assets: mobileScreens("atribe", atribeAssets),
     theme: "atribe",
   },
   npire: {
@@ -327,12 +335,11 @@ export const projects = {
     ],
     callout:
       "A wallet experience that balances futuristic branding with the everyday clarity users need to move and monitor assets.",
-    assets: withResolvedImages(npireAssets),
+    assets: mobileScreens("npire", npireAssets),
     theme: "npire",
   },
   remo: {
     key: "remo",
-    hidden: false,
     eyebrow: "Remo",
     tagline: "Restaurant management",
     headline: "One platform for every restaurant operation.",
@@ -360,7 +367,7 @@ export const projects = {
     ],
     callout:
       "A restaurant management system that brings menu, inventory, franchise, and staff operations into one unified platform.",
-    assets: withResolvedImages(remoAssets),
+    assets: mobileScreens("remo", remoAssets),
     theme: "remo",
   },
   babel: {

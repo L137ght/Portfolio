@@ -1,5 +1,5 @@
 import React from 'react';
-import logoPath from '/Logo.png';
+import Logo from './Logo';
 
 const TECH_STACK = [
   'React', 'Vite', 'TypeScript', 'React Native', 'Expo',
@@ -33,14 +33,14 @@ export default function Outro() {
           <div className="tech-carousel-viewport">
             <div className="tech-carousel-track">
               {[...TECH_STACK, ...TECH_STACK].map((tech, i) => (
-                <span className="tech-chip" key={i}>{tech}</span>
+                <span className="tech-chip" key={i} aria-hidden={i >= TECH_STACK.length || undefined}>{tech}</span>
               ))}
             </div>
           </div>
         </div>
       </div>
 
-      <img src={logoPath} alt="Logo" className="outro-logo" />
+      <Logo className="outro-logo" />
     </section>
   );
 }

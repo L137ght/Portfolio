@@ -1,13 +1,10 @@
 import React from 'react';
-import { useOrigamiScroll } from '../hooks/useOrigamiScroll';
 import ProjectGallery from './ProjectGallery';
 
-export default function ProjectSection({ project, isActive }) {
-  const { stageRef } = useOrigamiScroll(isActive);
-
+function ProjectSection({ project, isActive, showGallery }) {
   return (
     <section className={`project-section theme-${project.theme}`} data-project={project.key} data-screen-format={project.screenFormat}>
-      <div className="sticky-stage" ref={stageRef}>
+      <div className="sticky-stage">
         <div className="stage-shell">
           {/* Left copy panel */}
           <div className="project-copy">
@@ -31,7 +28,7 @@ export default function ProjectSection({ project, isActive }) {
           <div className="scene">
             <div className="ambient-ring"></div>
 
-            <ProjectGallery project={project} isActive={isActive} />
+            {showGallery && <ProjectGallery project={project} isActive={isActive} />}
 
             <div className="callout">
               <span className="screen-label">What this project shows</span>
@@ -43,3 +40,5 @@ export default function ProjectSection({ project, isActive }) {
     </section>
   );
 }
+
+export default React.memo(ProjectSection);
