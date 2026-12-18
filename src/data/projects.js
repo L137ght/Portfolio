@@ -478,4 +478,30 @@ export const projects = {
     theme: "ego",
     screenFormat: "landscape",
   },
+  "vox-populi": {
+    key: "vox-populi",
+    eyebrow: "Vox Populi",
+    tagline: "AI dubbing",
+    headline: "New words, same rhythm.",
+    description:
+      "Vox Populi dubs speech into Tamil, Telugu, Hindi, Malayalam, or English, matching the speaker’s timing.",
+    cards: [
+      { label: "Category", value: "Audio production\nVST3 plug-in" },
+      { label: "macOS stack", value: "C++, JUCE\nAVFoundation" },
+      { label: "Audio engine", value: "Gemini\nSignalsmith Stretch" },
+      { label: "Deliverables", value: "WAV voice track\nTwo SRT files" },
+    ],
+    callout:
+      "Play a phrase in Tamil, then preview its Malayalam dub.",
+    assets: desktopScreens("vox-populi", [
+      ["recording", "Waveform and language selection"],
+      ["review", "English to Tamil transcript review"],
+      ["malayalam", "Tamil to Malayalam dub"],
+      ["pitch", "Vocal pitch adjustment"],
+      ["export", "Audio and subtitle export"],
+      ["import", "Audio or video import"],
+    ]),
+    theme: "vox-populi",
+    screenFormat: "landscape",
+  },
 };

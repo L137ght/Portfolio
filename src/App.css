@@ -93,6 +93,13 @@ img { display: block; max-width: 100%; }
   --accent: #ffd43b; --accent-2: #b8ce9d;
 }
 
+.theme-vox-populi {
+  --edge: url("./assets/projects/vox-populi/edge.png");
+  --bg: #000; --bg-2: #080808; --panel: #151515;
+  --text: #fafafa; --muted: #cecece; --muted-2: #a3a3a8;
+  --accent: #a2eb00; --accent-2: #162000;
+}
+
 /* --- Splash Screen --- */
 .splash {
   min-height: 100%;
@@ -718,6 +725,46 @@ img { display: block; max-width: 100%; }
 [data-screen-format="landscape"] .showcase-face img {
   object-fit: contain;
   object-position: center;
+}
+
+/* The VST3 window is taller than the other desktop screenshots. */
+.theme-vox-populi .grid-carousel-item,
+.theme-vox-populi .showcase-stage {
+  aspect-ratio: 1134 / 903;
+}
+
+.theme-vox-populi .grid-carousel {
+  justify-content: center;
+  padding-top: 0;
+}
+
+.theme-vox-populi .grid-carousel-track { opacity: 0.55; }
+
+.theme-vox-populi .showcase-stage {
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: auto;
+  height: min(26.67rem, 48vh, 64vw, 88%);
+}
+
+.theme-vox-populi .showcase-face img {
+  outline: 1px solid rgb(162 235 0 / 40%);
+  box-shadow: 0 16px 48px #000;
+}
+
+.theme-vox-populi .project-copy h2 {
+  max-width: 100%;
+  text-wrap: balance;
+}
+
+@media (min-width: 1101px) {
+  .theme-vox-populi .project-copy h2 { font-size: min(5vw, 8.3vh, 4.8rem); }
+  .theme-vox-populi .callout { top: min(18px, 2vh); }
+}
+
+@media (max-width: 1100px) {
+  .slider-nav.theme-vox-populi { right: 8px; }
+  .theme-vox-populi .project-copy .eyebrow { padding-top: 0; margin-bottom: 8px; }
 }
 
 .preview-toolbar {
